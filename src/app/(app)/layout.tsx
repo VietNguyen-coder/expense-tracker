@@ -3,7 +3,7 @@
 // Thư mục có dấu ngoặc tròn "(app)" gọi là Route Group:
 // - KHÔNG xuất hiện trên đường dẫn: src/app/(app)/page.tsx vẫn là trang "/".
 // - Dùng để gom các trang dùng chung 1 layout (có header).
-// Ngày 6 sẽ tạo nhóm "(auth)" cho /login, /signup — những trang đó KHÔNG có header này.
+// Nhóm "(auth)" (/login, /signup) có layout riêng, KHÔNG có header này.
 import { AddTransactionDialog } from "@/components/add-transaction-dialog";
 import { AppHeader } from "@/components/app-header";
 
