@@ -25,7 +25,7 @@ export async function createClient() {
             );
           } catch {
             // Server Component không được ghi cookie — bỏ qua.
-            // Ngày 7 sẽ thêm file proxy để làm mới phiên đăng nhập đúng cách.
+            // Việc làm mới phiên đăng nhập đã có src/proxy.ts lo.
           }
         },
       },
