@@ -19,3 +19,13 @@ export function formatShortDate(isoDate: string) {
   const [, month, day] = isoDate.split("-");
   return `${Number(day)}/${Number(month)}`;
 }
+
+const WEEKDAYS = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+
+// "2026-12-03" → "Thứ 4, 03/12"
+// Date.UTC + getUTCDay: tính thứ theo giờ quốc tế ở cả 2 bước, nên không bị lệch ngày do múi giờ.
+export function formatDayHeading(isoDate: string) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+  return `${weekday}, ${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}`;
+}

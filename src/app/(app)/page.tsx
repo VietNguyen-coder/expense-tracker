@@ -52,7 +52,6 @@ export default function OverviewPage() {
       <section className="rounded-2xl border border-zinc-200 bg-white p-4">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Giao dịch gần đây</h2>
-          {/* Trang /transactions sẽ có ở ngày 5 */}
           <Link href="/transactions" className="text-sm text-blue-600 hover:underline">
             Xem hết
           </Link>
@@ -64,17 +63,6 @@ export default function OverviewPage() {
           ))}
         </ul>
       </section>
-
-      {/* Nút "+" nổi ở góc dưới phải — ngày 5 sẽ mở hộp thoại thêm giao dịch */}
-      <button
-        type="button"
-        disabled
-        title="Sẽ hoạt động ở ngày 5"
-        aria-label="Thêm giao dịch"
-        className="fixed right-6 bottom-6 flex size-14 items-center justify-center rounded-full bg-blue-600 text-3xl text-white shadow-lg disabled:opacity-60"
-      >
-        +
-      </button>
     </div>
   );
 }
