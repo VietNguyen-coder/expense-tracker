@@ -102,7 +102,7 @@
 
 ## Database
 
-Chi tiết SQL: [`supabase/schema.sql`](../supabase/schema.sql)
+Chi tiết SQL: [`supabase/schema.sql`](../supabase/schema.sql), phần ví: [`supabase/003-vi.sql`](../supabase/003-vi.sql)
 
 ```
 auth.users (Supabase tự quản lý)
@@ -113,9 +113,20 @@ auth.users (Supabase tự quản lý)
    │                 name, type, icon, color
    │                      │ 1
    │                      │
-   └──────────────< transactions          (n)
-                     id, user_id, category_id,
-                     type, amount, occurred_on, note
+   ├──────────────< transactions          (n)
+   │                 id, user_id, category_id, wallet_id,
+   │                 type, amount, occurred_on, note
+   │                      │ n
+   │                      │ 1 (wallet_id, có thể NULL)
+   ├──────────────< wallets               (n)
+   │                 id, user_id, name, icon, color,
+   │                 initial_balance
+   │
+   └──────────────< transfers             (n)
+                     id, user_id, from_wallet_id, to_wallet_id,
+                     amount, occurred_on, note
+
+wallet_balances (VIEW): mỗi ví + số dư = initial_balance + thu − chi + chuyển đến − chuyển đi
 ```
 
 **Các quyết định thiết kế (dùng khi viết case study / trả lời phỏng vấn):**
@@ -127,6 +138,10 @@ auth.users (Supabase tự quản lý)
 | Bật Row Level Security | Bảo mật nằm ở database: kể cả code frontend sai, người này vẫn không đọc được dữ liệu người khác |
 | Index `(user_id, occurred_on)` | Truy vấn chính là "giao dịch của tôi trong tháng X" |
 | `on delete restrict` cho danh mục | Không cho xoá danh mục đang có giao dịch, tránh mất dữ liệu |
+| Chuyển tiền là bảng `transfers` riêng, không phải giao dịch | Chuyển tiền giữa 2 ví không phải thu hay chi; nếu ghi thành 1 khoản chi + 1 khoản thu sẽ làm sai tổng thu/chi của tháng |
+| Số dư ví tính bằng VIEW trong database | Database cộng (`SUM`) nhanh hơn nhiều so với tải hết giao dịch về; `security_invoker` giữ RLS cho view |
+| Người dùng nhập "số dư hiện tại", app tự tính ngược `initial_balance` | Dễ dùng: chỉ cần nhìn app ngân hàng rồi gõ lại; lệch số thì sửa ví là khớp |
+| Hàm `owns_wallet` trong policy | Khoá ngoại chỉ kiểm tra ví tồn tại, không kiểm tra ví của ai → thiếu bước này có thể ghi giao dịch vào ví người khác |
 
 ## Công nghệ
 

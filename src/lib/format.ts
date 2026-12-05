@@ -29,3 +29,16 @@ export function formatDayHeading(isoDate: string) {
   const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
   return `${weekday}, ${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}`;
 }
+
+// Số gọn cho trục biểu đồ: 1500000 → "1,5tr", 250000 → "250k"
+export function formatCompactVND(amount: number) {
+  if (amount >= 1_000_000_000) return `${trimNumber(amount / 1_000_000_000)}tỷ`;
+  if (amount >= 1_000_000) return `${trimNumber(amount / 1_000_000)}tr`;
+  if (amount >= 1_000) return `${trimNumber(amount / 1_000)}k`;
+  return String(amount);
+}
+
+// 1.5 → "1,5"; 2 → "2" (tối đa 1 chữ số thập phân, dùng dấu phẩy kiểu Việt Nam)
+function trimNumber(n: number) {
+  return new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(n);
+}

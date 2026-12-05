@@ -1,18 +1,26 @@
 // Một dòng giao dịch: biểu tượng danh mục, ghi chú, số tiền, ngày.
 // Tách thành component riêng vì trang Tổng quan và trang Giao dịch đều dùng.
-import { formatShortDate, formatSignedVND } from "@/lib/format";
-import type { Transaction } from "@/lib/types";
+//
+// Đây là Server Component, nhưng bên trong chứa được 2 Client Component (nút ✏️ và 🗑️).
+// Chỉ phần cần tương tác mới chạy ở trình duyệt → ít JavaScript phải tải hơn.
+import { deleteTransaction } from "@/app/(app)/actions";
+import { DeleteButton } from "@/components/delete-button";
+import { TransactionDialog } from "@/components/transaction-dialog";
+import { formatShortDate, formatSignedVND, formatVND } from "@/lib/format";
+import type { Category, Transaction, WalletRef } from "@/lib/types";
 
 type Props = {
   transaction: Transaction;
-  // Trang Giao dịch hiện thêm nút ✏️ 🗑 ; trang Tổng quan thì không.
-  showActions?: boolean;
+  // Có danh sách danh mục → hiện nút ✏️ 🗑 (trang Giao dịch); không có → chỉ xem (trang Tổng quan)
+  categories?: Category[];
+  wallets?: WalletRef[];
   // Trang Giao dịch đã có tiêu đề ngày cho từng nhóm → không cần lặp lại ngày ở mỗi dòng.
   showDate?: boolean;
 };
 
-export function TransactionItem({ transaction, showActions = false, showDate = true }: Props) {
-  const { category, type, amount, occurred_on, note } = transaction;
+export function TransactionItem({ transaction, categories, wallets = [], showDate = true }: Props) {
+  const { id, category, wallet, type, amount, occurred_on, note } = transaction;
+  const title = note || category.name;
 
   return (
     <li className="flex items-center gap-2 py-3 sm:gap-3">
@@ -26,8 +34,12 @@ export function TransactionItem({ transaction, showActions = false, showDate = t
 
       <div className="min-w-0 flex-1">
         {/* truncate: ghi chú dài thì cắt bớt bằng "…" thay vì xuống dòng làm vỡ giao diện */}
-        <p className="truncate font-medium">{note || category.name}</p>
-        <p className="truncate text-sm text-zinc-500">{category.name}</p>
+        <p className="truncate font-medium">{title}</p>
+        {/* Dòng phụ: danh mục · ví (VD "Ăn uống · 📱 MoMo") */}
+        <p className="truncate text-sm text-zinc-500">
+          {category.name}
+          {wallet && ` · ${wallet.icon} ${wallet.name}`}
+        </p>
       </div>
 
       <div className="shrink-0 text-right">
@@ -37,27 +49,16 @@ export function TransactionItem({ transaction, showActions = false, showDate = t
         {showDate && <p className="text-sm text-zinc-500">{formatShortDate(occurred_on)}</p>}
       </div>
 
-      {/* Ngày 10 mới sửa/xoá thật, nên tạm thời 2 nút này bị khoá */}
-      {showActions && (
+      {categories && (
         <div className="flex shrink-0">
-          <button
-            type="button"
-            disabled
-            title="Sẽ hoạt động ở ngày 10"
-            aria-label="Sửa"
-            className="rounded-lg p-1 text-sm hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            ✏️
-          </button>
-          <button
-            type="button"
-            disabled
-            title="Sẽ hoạt động ở ngày 10"
-            aria-label="Xoá"
-            className="rounded-lg p-1 text-sm hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            🗑️
-          </button>
+          <TransactionDialog categories={categories} wallets={wallets} transaction={transaction} />
+          {/* Truyền Server Action kèm id cho Client Component:
+              .bind(null, id) tạo hàm mới "đã điền sẵn id" — Next.js cho phép truyền kiểu này qua ranh giới server→client */}
+          <DeleteButton
+            action={deleteTransaction.bind(null, id)}
+            confirmText={`Xoá "${title}" (${formatVND(amount)})? Không thể hoàn tác.`}
+            label={`Xoá giao dịch ${title}`}
+          />
         </div>
       )}
     </li>
