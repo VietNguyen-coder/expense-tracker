@@ -6,6 +6,7 @@
 // Nhóm "(auth)" (/login, /signup) có layout riêng, KHÔNG có header này.
 import { Suspense } from "react";
 import { AppHeader } from "@/components/app-header";
+import { BottomNav } from "@/components/nav-links";
 import { ToastProvider } from "@/components/toast";
 import { TransactionDialog } from "@/components/transaction-dialog";
 import { getCategories, getWallets } from "@/lib/data";
@@ -21,6 +22,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={null}>
         <AddTransactionButton />
       </Suspense>
+      {/* Điện thoại: thanh tab dưới đáy (nút "+" ở trên nằm đè vào ô trống giữa thanh) */}
+      <BottomNav />
     </ToastProvider>
   );
 }

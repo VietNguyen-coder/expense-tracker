@@ -3,6 +3,7 @@
 // Trình bày giống sao kê ngân hàng: số dư đầu kỳ → từng ngày thu/chi bao nhiêu, còn lại bao nhiêu → số dư cuối kỳ,
 // kèm bảng tổng theo danh mục và danh sách đầy đủ từng giao dịch.
 // Bấm "In / Lưu PDF" để in ra giấy hoặc lưu thành file PDF (giữ làm bằng chứng, gửi người khác xem).
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { MonthNav } from "@/components/month-nav";
@@ -17,8 +18,8 @@ export default function ReportPage({ searchParams }: PageProps<"/report">) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 print:hidden">
-        <Link href="/" aria-label="Về trang tổng quan" className="rounded-full p-2 hover:bg-zinc-100">
-          ←
+        <Link href="/" aria-label="Về trang tổng quan" className="flex size-9 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100">
+          <ArrowLeft className="size-5" aria-hidden />
         </Link>
         <h1 className="flex-1 text-lg font-semibold">Sao kê tháng</h1>
         <PrintButton />
@@ -69,9 +70,9 @@ async function Report({ searchParams }: Pick<PageProps<"/report">, "searchParams
       <Section title="Tổng kết">
         <dl className="divide-y divide-zinc-100">
           {opening !== null && <Line label="Số dư đầu tháng" value={formatVND(opening)} />}
-          <Line label={`Tổng thu (${count(transactions, "income")} khoản)`} value={`+${formatVND(income)}`} className="text-green-700" />
-          <Line label={`Tổng chi (${count(transactions, "expense")} khoản)`} value={`−${formatVND(expense)}`} className="text-red-700" />
-          <Line label="Chênh lệch thu − chi" value={formatVND(balance)} className={balance < 0 ? "text-red-700" : ""} />
+          <Line label={`Tổng thu (${count(transactions, "income")} khoản)`} value={`+${formatVND(income)}`} className="text-emerald-700" />
+          <Line label={`Tổng chi (${count(transactions, "expense")} khoản)`} value={`−${formatVND(expense)}`} className="text-rose-700" />
+          <Line label="Chênh lệch thu − chi" value={formatVND(balance)} className={balance < 0 ? "text-rose-700" : ""} />
           {closing !== null && <Line label="Số dư cuối tháng" value={formatVND(closing)} strong />}
         </dl>
         {opening !== null && unassigned > 0 && (
@@ -81,7 +82,7 @@ async function Report({ searchParams }: Pick<PageProps<"/report">, "searchParams
         )}
         {opening === null && (
           <p className="mt-2 text-xs text-zinc-500 print:hidden">
-            Thêm ví ở trang <Link href="/wallets" className="text-blue-600 underline">Ví</Link> để sao kê có số dư đầu và cuối tháng.
+            Thêm ví ở trang <Link href="/wallets" className="text-brand-600 underline">Ví</Link> để sao kê có số dư đầu và cuối tháng.
           </p>
         )}
       </Section>
@@ -113,8 +114,8 @@ async function Report({ searchParams }: Pick<PageProps<"/report">, "searchParams
                 {rows.map((r) => (
                   <tr key={r.date}>
                     <Td>{formatDayHeading(r.date)}</Td>
-                    <Td right className="text-green-700">{r.income ? formatVND(r.income) : ""}</Td>
-                    <Td right className="text-red-700">{r.expense ? formatVND(r.expense) : ""}</Td>
+                    <Td right className="text-emerald-700">{r.income ? formatVND(r.income) : ""}</Td>
+                    <Td right className="text-rose-700">{r.expense ? formatVND(r.expense) : ""}</Td>
                     {opening !== null && <Td right className="font-medium">{formatVND(r.closing ?? 0)}</Td>}
                   </tr>
                 ))}
@@ -143,7 +144,7 @@ async function Report({ searchParams }: Pick<PageProps<"/report">, "searchParams
                         {t.wallet && ` · ${t.wallet.icon} ${t.wallet.name}`}
                       </span>
                     </Td>
-                    <Td right className={`whitespace-nowrap ${t.type === "income" ? "text-green-700" : "text-red-700"}`}>
+                    <Td right className={`whitespace-nowrap ${t.type === "income" ? "text-emerald-700" : "text-rose-700"}`}>
                       {t.type === "income" ? "+" : "−"}
                       {formatVND(t.amount)}
                     </Td>
@@ -204,7 +205,7 @@ function CategoryTable({ title, transactions, type }: { title: string; transacti
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white p-4 print:break-inside-avoid print:rounded-none print:border-0 print:p-0">
+    <section className="card p-4 print:break-inside-avoid print:rounded-none print:p-0 print:shadow-none print:ring-0">
       <h2 className="mb-2 font-semibold">{title}</h2>
       {children}
     </section>

@@ -1,5 +1,6 @@
 // Trang VÍ ("/wallets"): số dư từng ví (tiền mặt, ngân hàng, ví điện tử...), tổng tài sản,
 // và lịch sử chuyển tiền giữa các ví trong tháng.
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { deleteTransfer, deleteWallet } from "@/app/(app)/actions";
@@ -8,6 +9,7 @@ import { MonthNav } from "@/components/month-nav";
 import { TransferDialog } from "@/components/transfer-dialog";
 import { WalletDialog } from "@/components/wallet-dialog";
 import { getTransfers, getWallets } from "@/lib/data";
+import { Money } from "@/components/money";
 import { formatShortDate, formatVND } from "@/lib/format";
 import { parseMonth } from "@/lib/month";
 
@@ -16,8 +18,8 @@ export default function WalletsPage({ searchParams }: PageProps<"/wallets">) {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Link href="/" aria-label="Về trang tổng quan" className="rounded-full p-2 hover:bg-zinc-100">
-            ←
+          <Link href="/" aria-label="Về trang tổng quan" className="flex size-9 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100">
+            <ArrowLeft className="size-5" aria-hidden />
           </Link>
           <h1 className="text-lg font-semibold">Ví của tôi</h1>
         </div>
@@ -53,13 +55,15 @@ async function WalletList({ searchParams }: Pick<PageProps<"/wallets">, "searchP
 
   return (
     <>
-      <section className="rounded-2xl bg-blue-600 p-5 text-white">
-        <p className="text-sm text-blue-100">Tổng số dư</p>
-        <p className="mt-1 text-2xl font-bold break-all">{formatVND(total)}</p>
-        <p className="mt-1 text-sm text-blue-100">{wallets.length} ví</p>
+      <section className="rounded-2xl bg-brand-600 p-5 text-white">
+        <p className="text-sm text-brand-100">Tổng số dư</p>
+        <p className="mt-1 text-3xl font-bold tracking-tight">
+          <Money amount={total} />
+        </p>
+        <p className="mt-1 text-sm text-brand-100">{wallets.length} ví</p>
       </section>
 
-      <section className="rounded-2xl border border-zinc-200 bg-white px-3 sm:px-4">
+      <section className="card px-3 sm:px-4">
         <ul className="divide-y divide-zinc-100">
           {wallets.map((w) => (
             <li key={w.id} className="flex items-center gap-3 py-3">
@@ -74,8 +78,8 @@ async function WalletList({ searchParams }: Pick<PageProps<"/wallets">, "searchP
                 <p className="truncate font-medium">{w.name}</p>
                 <p className="text-sm text-zinc-500">Xem giao dịch →</p>
               </Link>
-              <p className={`shrink-0 font-semibold ${w.balance < 0 ? "text-red-600" : "text-zinc-900"}`}>
-                {formatVND(w.balance)}
+              <p className={`shrink-0 font-semibold ${w.balance < 0 ? "text-rose-600" : "text-zinc-900"}`}>
+                <Money amount={w.balance} />
               </p>
               <div className="flex shrink-0">
                 <WalletDialog wallet={w} />
@@ -91,7 +95,7 @@ async function WalletList({ searchParams }: Pick<PageProps<"/wallets">, "searchP
       </section>
 
       {/* Lịch sử chuyển tiền theo tháng */}
-      <section className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4">
+      <section className="space-y-3 card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">Chuyển tiền</h2>
           <TransferDialog wallets={wallets} />
@@ -114,7 +118,9 @@ async function WalletList({ searchParams }: Pick<PageProps<"/wallets">, "searchP
                     {t.note && ` · ${t.note}`}
                   </p>
                 </div>
-                <p className="shrink-0 font-semibold">{formatVND(t.amount)}</p>
+                <p className="shrink-0 font-semibold">
+                  <Money amount={t.amount} />
+                </p>
                 <DeleteButton
                   action={deleteTransfer.bind(null, t.id)}
                   confirmText={`Xoá lần chuyển ${formatVND(t.amount)}? Số dư 2 ví sẽ được tính lại.`}

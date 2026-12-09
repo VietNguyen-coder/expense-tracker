@@ -1,18 +1,19 @@
 // Thanh trên cùng của các trang trong app (sau khi đăng nhập).
 // Đây là Server Component (không có "use client").
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "@/app/(auth)/actions";
+import { Logo } from "@/components/logo";
 import { NavLinks } from "@/components/nav-links";
 import { createClient } from "@/lib/supabase/server";
 
 export function AppHeader() {
   return (
-    <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur print:hidden">
+    <header className="sticky top-0 z-10 border-b border-zinc-200/80 bg-white/90 backdrop-blur print:hidden">
       <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-3 px-3 sm:px-4">
-        <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold">
-          <span className="text-xl">💰</span>
-          Chi Tiêu
+        <Link href="/" className="shrink-0">
+          <Logo />
         </Link>
 
         {/* Màn hình rộng (sm: ≥ 640px): các tab nằm giữa header */}
@@ -26,11 +27,7 @@ export function AppHeader() {
           <UserMenu />
         </Suspense>
       </div>
-
-      {/* Điện thoại: không đủ chỗ → các tab xuống 1 hàng riêng bên dưới, chia đều chiều ngang */}
-      <div className="border-t border-zinc-100 px-2 py-1 sm:hidden">
-        <NavLinks />
-      </div>
+      {/* Điện thoại: các tab nằm ở thanh dưới đáy (BottomNav, đặt trong (app)/layout.tsx) */}
     </header>
   );
 }
@@ -49,9 +46,11 @@ async function UserMenu() {
         <button
           type="submit"
           title={email ? `Đang đăng nhập: ${email}` : undefined}
-          className="shrink-0 rounded-lg px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100"
+          aria-label="Đăng xuất"
+          className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
         >
-          Đăng xuất
+          <LogOut className="size-4" aria-hidden />
+          <span className="hidden sm:inline">Đăng xuất</span>
         </button>
       </form>
     </div>

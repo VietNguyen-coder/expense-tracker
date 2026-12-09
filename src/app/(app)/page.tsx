@@ -6,14 +6,31 @@
 // Trên URL có 2 tham số, độc lập với nhau:
 //   ?day=2026-12-08  → thẻ "Hôm nay" chuyển sang ngày đó (để ghi bù khoản quên ghi hôm qua)
 //   ?month=2026-11   → phần "Tháng" chuyển sang tháng đó
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  NotebookPen,
+  Flame,
+  ReceiptText,
+  Sparkles,
+  TrendingDown,
+  TrendingUp,
+  Wallet as WalletIcon,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Money } from "@/components/money";
 import { BalanceAreaChart, CategoryPieChart, FlowBarChart } from "@/components/charts";
 import { hrefFor, MonthNav } from "@/components/month-nav";
 import { QuickAdd } from "@/components/quick-add";
 import { TransactionItem } from "@/components/transaction-item";
 import { getCategories, getNoteHints, getTransactions, getWalletNetSince, getWallets } from "@/lib/data";
-import { formatDayHeading, formatShortDate, formatVND } from "@/lib/format";
+import { formatCompactVND, formatDayHeading, formatShortDate, formatVND } from "@/lib/format";
 import { isCurrentMonth, parseDay, parseMonth, shiftDay, todayInVietnam } from "@/lib/month";
 import { balanceByDay, expenseByCategory, flowByDay, monthInsights, monthStatement, summarize } from "@/lib/stats";
 import type { Category, NoteHint, Transaction, Wallet } from "@/lib/types";
@@ -85,9 +102,9 @@ async function Overview({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
         <MonthNav range={range} path="/" keep={{ day: selectedDay === today ? undefined : selectedDay }} />
 
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
-          <SummaryCard label="Thu" amount={income} className="text-green-600" />
-          <SummaryCard label="Chi" amount={expense} className="text-red-600" />
-          <SummaryCard label="Còn lại" amount={balance} className={balance >= 0 ? "text-zinc-900" : "text-red-600"} />
+          <SummaryCard label="Thu" amount={income} className="text-emerald-600" />
+          <SummaryCard label="Chi" amount={expense} className="text-rose-600" />
+          <SummaryCard label="Còn lại" amount={balance} className={balance >= 0 ? "text-zinc-900" : "text-rose-600"} />
         </div>
 
         {transactions.length > 0 && <InsightList insights={insights} expense={expense} />}
@@ -121,15 +138,17 @@ async function Overview({ searchParams }: Pick<PageProps<"/">, "searchParams">) 
       <div className="grid grid-cols-2 gap-2">
         <Link
           href={hrefFor("/report", monthKey)}
-          className="flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-3 py-3 text-sm font-medium text-white hover:bg-zinc-700"
+          className="flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-3 py-3 text-sm font-medium text-white transition hover:bg-zinc-700 active:scale-[0.98]"
         >
-          📄 Sao kê {range.label.toLowerCase()}
+          <FileText className="size-4 shrink-0" aria-hidden />
+          Sao kê {range.label.toLowerCase()}
         </Link>
         <Link
           href={hrefFor("/transactions", monthKey)}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-3 py-3 text-sm font-medium hover:bg-zinc-50"
+          className="card flex items-center justify-center gap-2 px-3 py-3 text-sm font-medium transition hover:bg-zinc-50 active:scale-[0.98]"
         >
-          📋 Tất cả giao dịch ({transactions.length})
+          <ReceiptText className="size-4 shrink-0 text-zinc-500" aria-hidden />
+          Tất cả giao dịch ({transactions.length})
         </Link>
       </div>
     </div>
@@ -152,34 +171,48 @@ function BalanceHero({ wallets, total }: { wallets: Wallet[]; total: number }) {
     return (
       <Link
         href="/wallets"
-        className="flex items-center gap-3 rounded-2xl border border-dashed border-blue-300 bg-blue-50 p-4 text-sm text-blue-800 hover:bg-blue-100"
+        className="flex items-center gap-3 rounded-2xl border border-dashed border-brand-300 bg-brand-50 p-4 text-sm text-brand-800 hover:bg-brand-100"
       >
-        <span className="text-2xl">👛</span>
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+          <WalletIcon className="size-5" aria-hidden />
+        </span>
         <span className="flex-1">
           Thêm ví (tiền mặt, ngân hàng, MoMo...) và nhập số dư đang có để app luôn biết <b>bạn còn bao nhiêu tiền</b>.
         </span>
-        <span aria-hidden>→</span>
+        <ChevronRight className="size-5 shrink-0" aria-hidden />
       </Link>
     );
   }
 
   return (
-    <section className="rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 p-4 text-white shadow-sm">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-blue-100">Số dư hiện tại</p>
-        <Link href="/wallets" className="text-sm text-blue-100 hover:text-white hover:underline">
-          Quản lý ví →
+    // relative + overflow-hidden: để 2 vòng tròn trang trí mờ ở góc không tràn ra ngoài thẻ
+    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 p-5 text-white shadow-lg shadow-brand-900/20">
+      <div className="pointer-events-none absolute -top-16 -right-10 size-48 rounded-full bg-white/10" aria-hidden />
+      <div className="pointer-events-none absolute -bottom-20 -left-12 size-40 rounded-full bg-white/5" aria-hidden />
+
+      <div className="relative flex items-center justify-between">
+        <p className="text-sm font-medium text-brand-100">Số dư hiện tại</p>
+        <Link
+          href="/wallets"
+          className="flex items-center gap-0.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-medium text-white hover:bg-white/25"
+        >
+          Quản lý ví
+          <ChevronRight className="size-3.5" aria-hidden />
         </Link>
       </div>
-      <p className={`mt-1 text-3xl font-bold break-all ${total < 0 ? "text-red-200" : ""}`}>{formatVND(total)}</p>
+      <p className={`relative mt-1 text-4xl font-bold tracking-tight ${total < 0 ? "text-rose-200" : ""}`}>
+        <Money amount={total} />
+      </p>
       {/* Điện thoại: vuốt ngang để xem hết các ví */}
-      <ul className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
+      <ul className="relative -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1">
         {wallets.map((w) => (
-          <li key={w.id} className="min-w-32 shrink-0 rounded-xl bg-white/15 px-3 py-2">
-            <p className="truncate text-xs text-blue-100">
+          <li key={w.id} className="min-w-32 shrink-0 rounded-2xl bg-white/10 px-3 py-2 ring-1 ring-white/15">
+            <p className="truncate text-xs text-brand-100">
               {w.icon} {w.name}
             </p>
-            <p className={`text-sm font-semibold ${w.balance < 0 ? "text-red-200" : ""}`}>{formatVND(w.balance)}</p>
+            <p className={`text-sm font-semibold ${w.balance < 0 ? "text-rose-200" : ""}`}>
+              <Money amount={w.balance} />
+            </p>
           </li>
         ))}
       </ul>
@@ -211,13 +244,13 @@ function DayCard({ day, today, monthKey, transactions, categories, wallets, hint
   const walletRefs = wallets.map(({ id, name, icon }) => ({ id, name, icon }));
 
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white p-4">
+    <section className="card p-4">
       <div className="flex items-center gap-1">
         <Link href={dayHref(shiftDay(day, -1))} className={arrow} aria-label="Ngày trước">
-          ◀
+          <ChevronLeft className="size-5" aria-hidden />
         </Link>
         <div className="flex-1 text-center">
-          <h1 className="font-semibold">{title}</h1>
+          <h1 className="text-lg font-semibold">{title}</h1>
           <p className="text-xs text-zinc-500">{isToday ? formatDayHeading(day) : `Ghi bù cho ngày ${formatShortDate(day)}`}</p>
         </div>
         {/* Không cho sang ngày tương lai: chưa tiêu thì chưa ghi */}
@@ -225,19 +258,33 @@ function DayCard({ day, today, monthKey, transactions, categories, wallets, hint
           <span className={`${arrow} invisible`} />
         ) : (
           <Link href={dayHref(shiftDay(day, 1))} className={arrow} aria-label="Ngày sau">
-            ▶
+            <ChevronRight className="size-5" aria-hidden />
           </Link>
         )}
       </div>
 
-      <div className="my-3 grid grid-cols-2 gap-2 text-center">
-        <div className="rounded-xl bg-green-50 py-2">
-          <p className="text-xs text-green-700">Thu {isToday ? "hôm nay" : "trong ngày"}</p>
-          <p className="font-semibold text-green-700">{formatVND(income)}</p>
+      <div className="my-4 grid grid-cols-2 gap-2">
+        <div className="flex items-center gap-2.5 rounded-2xl bg-emerald-50 p-3">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+            <ArrowDownLeft className="size-4" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs text-emerald-700">Thu {isToday ? "hôm nay" : "trong ngày"}</p>
+            <p className="truncate font-semibold text-emerald-700">
+              <Money amount={income} />
+            </p>
+          </div>
         </div>
-        <div className="rounded-xl bg-red-50 py-2">
-          <p className="text-xs text-red-700">Chi {isToday ? "hôm nay" : "trong ngày"}</p>
-          <p className="font-semibold text-red-700">{formatVND(expense)}</p>
+        <div className="flex items-center gap-2.5 rounded-2xl bg-rose-50 p-3">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+            <ArrowUpRight className="size-4" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs text-rose-700">Chi {isToday ? "hôm nay" : "trong ngày"}</p>
+            <p className="truncate font-semibold text-rose-700">
+              <Money amount={expense} />
+            </p>
+          </div>
         </div>
       </div>
 
@@ -260,10 +307,17 @@ function DayCard({ day, today, monthKey, transactions, categories, wallets, hint
 // ---------------------------------------------------------------------
 function SummaryCard({ label, amount, className }: { label: string; amount: number; className: string }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-zinc-200 bg-white p-3 sm:p-4">
+    <div className="card min-w-0 p-3 sm:p-4">
       <p className="text-xs text-zinc-500 sm:text-sm">{label}</p>
-      {/* break-all: số tiền dài (VD 125.000.000 đ) được xuống dòng thay vì tràn khỏi thẻ trên điện thoại */}
-      <p className={`mt-1 text-sm font-semibold break-all sm:text-lg ${className}`}>{formatVND(amount)}</p>
+      {/* Điện thoại: 3 thẻ chung 1 hàng rất hẹp → hiện số GỌN (VD "12,5tr"); title: rê chuột/giữ lâu thấy số đầy đủ.
+          Màn hình rộng: đủ chỗ → hiện số đầy đủ. */}
+      <p className={`mt-1 font-semibold ${className}`} title={formatVND(amount)}>
+        <span className="text-base sm:hidden">
+          {amount < 0 && "−"}
+          {formatCompactVND(Math.abs(amount))}
+        </span>
+        <Money amount={amount} className="hidden text-lg sm:inline" />
+      </p>
     </div>
   );
 }
@@ -271,20 +325,30 @@ function SummaryCard({ label, amount, className }: { label: string; amount: numb
 // Vài câu nhận xét ngắn, đọc là hiểu tháng này tiêu xài thế nào
 function InsightList({ insights, expense }: { insights: ReturnType<typeof monthInsights>; expense: number }) {
   const { avgExpensePerDay, projectedExpense, expenseChange, prevExpense, topDay } = insights;
-  const items: { icon: string; text: React.ReactNode }[] = [];
+  // Mỗi dòng: icon (kèm màu nền nhạt) + câu nhận xét
+  const items: { icon: LucideIcon; tone: string; text: React.ReactNode }[] = [];
 
-  items.push({ icon: "📅", text: <>Trung bình chi <b>{formatVND(avgExpensePerDay)}</b> mỗi ngày</> });
+  items.push({
+    icon: CalendarDays,
+    tone: "bg-brand-50 text-brand-600",
+    text: <>Trung bình chi <b>{formatVND(avgExpensePerDay)}</b> mỗi ngày</>,
+  });
   if (projectedExpense !== null && expense > 0) {
-    items.push({ icon: "🔮", text: <>Cứ đà này, cả tháng sẽ chi khoảng <b>{formatVND(projectedExpense)}</b></> });
+    items.push({
+      icon: Sparkles,
+      tone: "bg-violet-50 text-violet-600",
+      text: <>Cứ đà này, cả tháng sẽ chi khoảng <b>{formatVND(projectedExpense)}</b></>,
+    });
   }
   if (expenseChange !== null) {
     const up = expenseChange > 0;
     items.push({
-      icon: up ? "📈" : "📉",
+      icon: up ? TrendingUp : TrendingDown,
+      tone: up ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600",
       text: (
         <>
           Chi {up ? "nhiều hơn" : "ít hơn"}{" "}
-          <b className={up ? "text-red-600" : "text-green-600"}>{Math.abs(expenseChange).toFixed(0)}%</b> so với cùng
+          <b className={up ? "text-rose-600" : "text-emerald-600"}>{Math.abs(expenseChange).toFixed(0)}%</b> so với cùng
           kỳ tháng trước ({formatVND(prevExpense)})
         </>
       ),
@@ -292,7 +356,8 @@ function InsightList({ insights, expense }: { insights: ReturnType<typeof monthI
   }
   if (topDay) {
     items.push({
-      icon: "🔥",
+      icon: Flame,
+      tone: "bg-amber-50 text-amber-600",
       text: (
         <>
           Ngày chi nhiều nhất: <b>{formatShortDate(topDay.date)}</b> ({formatVND(topDay.value)})
@@ -302,11 +367,13 @@ function InsightList({ insights, expense }: { insights: ReturnType<typeof monthI
   }
 
   return (
-    <ul className="space-y-1.5 rounded-2xl border border-zinc-200 bg-white p-4 text-sm text-zinc-700">
-      {items.map((item, i) => (
-        <li key={i} className="flex gap-2">
-          <span aria-hidden>{item.icon}</span>
-          <span>{item.text}</span>
+    <ul className="card space-y-3 p-4 text-sm text-zinc-700">
+      {items.map(({ icon: Icon, tone, text }, i) => (
+        <li key={i} className="flex items-center gap-3">
+          <span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${tone}`}>
+            <Icon className="size-4" aria-hidden />
+          </span>
+          <span>{text}</span>
         </li>
       ))}
     </ul>
@@ -315,7 +382,7 @@ function InsightList({ insights, expense }: { insights: ReturnType<typeof monthI
 
 function Card({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white p-4">
+    <section className="card p-4">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-semibold">{title}</h2>
         {action}
@@ -329,7 +396,9 @@ function Card({ title, action, children }: { title: string; action?: React.React
 function EmptyMonth({ label }: { label: string }) {
   return (
     <section className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center">
-      <p className="text-4xl">📝</p>
+      <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+        <NotebookPen className="size-7" aria-hidden />
+      </span>
       <p className="mt-3 font-semibold">{label} chưa có giao dịch nào</p>
       <p className="mt-1 text-sm text-zinc-500">Ghi khoản thu chi đầu tiên ngay ở thẻ phía trên.</p>
     </section>

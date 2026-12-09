@@ -2,6 +2,7 @@
 // Hộp thoại THÊM / SỬA danh mục tự tạo — giống cách làm của transaction-dialog.tsx.
 // - Không truyền `category` → nút "+ Thêm"
 // - Có `category`           → nút ✏️ (không cho đổi Thu/Chi: giao dịch cũ trong danh mục sẽ bị lệch loại)
+import { Pencil, X } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { saveCategory } from "@/app/(app)/actions";
 import { useToast } from "@/components/toast";
@@ -60,15 +61,15 @@ export function CategoryDialog({ category }: { category?: Category }) {
           type="button"
           onClick={open}
           aria-label={`Sửa danh mục ${category?.name}`}
-          className="flex size-9 items-center justify-center rounded-lg text-sm hover:bg-zinc-100"
+          className="flex size-9 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
         >
-          ✏️
+          <Pencil className="size-4" aria-hidden />
         </button>
       ) : (
         <button
           type="button"
           onClick={open}
-          className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+          className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
         >
           + Thêm
         </button>
@@ -83,8 +84,8 @@ export function CategoryDialog({ category }: { category?: Category }) {
         <form onSubmit={handleSubmit} noValidate className="space-y-4 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">{isEdit ? "Sửa danh mục" : "Thêm danh mục"}</h2>
-            <button type="button" onClick={close} aria-label="Đóng" className="rounded-lg p-2 hover:bg-zinc-100">
-              ✕
+            <button type="button" onClick={close} aria-label="Đóng" className="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100">
+              <X className="size-5" aria-hidden />
             </button>
           </div>
 
@@ -108,7 +109,7 @@ export function CategoryDialog({ category }: { category?: Category }) {
                 onClick={() => setType(t)}
                 aria-pressed={type === t}
                 className={`rounded-lg py-2 text-sm font-medium disabled:cursor-not-allowed ${
-                  type === t ? `bg-white shadow ${t === "expense" ? "text-red-600" : "text-green-600"}` : "text-zinc-500"
+                  type === t ? `bg-white shadow ${t === "expense" ? "text-rose-600" : "text-emerald-600"}` : "text-zinc-500"
                 }`}
               >
                 {t === "expense" ? "Chi" : "Thu"}
@@ -126,7 +127,7 @@ export function CategoryDialog({ category }: { category?: Category }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               aria-invalid={Boolean(errors.name)}
-              className="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-base outline-none focus:border-blue-500"
+              className="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2.5 text-base outline-none focus:border-brand-500"
             />
             <FieldError message={errors.name} />
           </label>
@@ -140,7 +141,7 @@ export function CategoryDialog({ category }: { category?: Category }) {
                   type="button"
                   onClick={() => setIcon(i)}
                   aria-pressed={icon === i}
-                  className={`rounded-lg p-1.5 text-xl ${icon === i ? "bg-blue-100 ring-2 ring-blue-500" : "hover:bg-zinc-100"}`}
+                  className={`rounded-lg p-1.5 text-xl ${icon === i ? "bg-brand-100 ring-2 ring-brand-500" : "hover:bg-zinc-100"}`}
                 >
                   {i}
                 </button>
@@ -167,7 +168,7 @@ export function CategoryDialog({ category }: { category?: Category }) {
           </fieldset>
 
           {errors.form && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
               {errors.form}
             </p>
           )}
@@ -175,7 +176,7 @@ export function CategoryDialog({ category }: { category?: Category }) {
           <button
             type="submit"
             disabled={isPending}
-            className="w-full rounded-xl bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+            className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
           >
             {isPending ? "Đang lưu…" : "Lưu"}
           </button>

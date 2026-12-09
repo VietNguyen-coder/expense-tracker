@@ -7,7 +7,7 @@ export default function NotFound() {
       <p className="text-5xl">🧭</p>
       <h1 className="text-xl font-semibold">Không tìm thấy trang</h1>
       <p className="text-zinc-500">Đường dẫn này không tồn tại.</p>
-      <Link href="/" className="mt-2 rounded-xl bg-blue-600 px-5 py-2.5 font-semibold text-white hover:bg-blue-700">
+      <Link href="/" className="mt-2 rounded-xl bg-brand-600 px-5 py-2.5 font-semibold text-white hover:bg-brand-700">
         Về trang chủ
       </Link>
     </main>

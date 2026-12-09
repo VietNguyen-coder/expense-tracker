@@ -2,6 +2,7 @@
 // Hộp thoại CHUYỂN TIỀN giữa 2 ví, VD: rút 2.000.000 từ Vietcombank ra Tiền mặt, nạp MoMo...
 // Chuyển tiền không phải thu hay chi → không tính vào tổng thu/chi của tháng,
 // chỉ làm số dư ví này giảm, ví kia tăng.
+import { ArrowLeftRight, ArrowUpDown, X } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { saveTransfer } from "@/app/(app)/actions";
 import { dialogClass, FieldError, inputClass, MoneyInput, parseMoneyText, WalletPicker } from "@/components/form-parts";
@@ -75,9 +76,10 @@ export function TransferDialog({ wallets }: { wallets: WalletRef[] }) {
       <button
         type="button"
         onClick={open}
-        className="rounded-xl px-4 py-2 text-sm font-semibold text-blue-700 ring-1 ring-blue-200 hover:bg-blue-50"
+        className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
       >
-        ⇄ Chuyển tiền
+        <ArrowLeftRight className="size-4" aria-hidden />
+        Chuyển tiền
       </button>
 
       <dialog
@@ -89,8 +91,8 @@ export function TransferDialog({ wallets }: { wallets: WalletRef[] }) {
         <form onSubmit={handleSubmit} noValidate className="space-y-4 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">Chuyển tiền giữa các ví</h2>
-            <button type="button" onClick={close} aria-label="Đóng" className="rounded-lg p-2 hover:bg-zinc-100">
-              ✕
+            <button type="button" onClick={close} aria-label="Đóng" className="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100">
+              <X className="size-5" aria-hidden />
             </button>
           </div>
 
@@ -105,9 +107,10 @@ export function TransferDialog({ wallets }: { wallets: WalletRef[] }) {
               type="button"
               onClick={swap}
               aria-label="Đổi chiều chuyển"
-              className="rounded-full px-3 py-1 text-sm text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-100"
+              className="flex items-center gap-1 rounded-full px-3 py-1 text-sm text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-100"
             >
-              ⇅ Đổi chiều
+              <ArrowUpDown className="size-4" aria-hidden />
+              Đổi chiều
             </button>
           </div>
 
@@ -141,7 +144,7 @@ export function TransferDialog({ wallets }: { wallets: WalletRef[] }) {
           </label>
 
           {errors.form && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
               {errors.form}
             </p>
           )}
@@ -149,7 +152,7 @@ export function TransferDialog({ wallets }: { wallets: WalletRef[] }) {
           <button
             type="submit"
             disabled={isPending}
-            className="w-full rounded-xl bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+            className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
           >
             {isPending ? "Đang lưu…" : "Chuyển"}
           </button>

@@ -96,7 +96,7 @@ export function QuickAdd({ day, categories: allCategories, wallets, hints }: Pro
             onClick={() => changeType(t)}
             aria-pressed={type === t}
             className={`rounded-lg py-1.5 text-sm font-medium ${
-              type === t ? `bg-white shadow ${t === "expense" ? "text-red-600" : "text-green-600"}` : "text-zinc-500"
+              type === t ? `bg-white shadow ${t === "expense" ? "text-rose-600" : "text-emerald-600"}` : "text-zinc-500"
             }`}
           >
             {t === "expense" ? "− Chi" : "+ Thu"}
@@ -130,7 +130,7 @@ export function QuickAdd({ day, categories: allCategories, wallets, hints }: Pro
         maxLength={200}
         value={note}
         onChange={(e) => changeNote(e.target.value)}
-        className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-base outline-none focus:border-blue-500"
+        className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-base outline-none focus:border-brand-500"
       />
       <datalist id="quick-add-notes">
         {noteOptions.map((h) => (
@@ -154,7 +154,7 @@ export function QuickAdd({ day, categories: allCategories, wallets, hints }: Pro
                 onClick={() => setCategoryId(c.id)}
                 aria-pressed={selected}
                 className={`flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-sm whitespace-nowrap ${
-                  selected ? "border-blue-500 bg-blue-50 font-medium" : "border-zinc-200 hover:bg-zinc-50"
+                  selected ? "border-brand-500 bg-brand-50 font-medium" : "border-zinc-200 hover:bg-zinc-50"
                 }`}
               >
                 <span>{c.icon}</span>
@@ -175,7 +175,7 @@ export function QuickAdd({ day, categories: allCategories, wallets, hints }: Pro
       )}
 
       {(errors.form || errors.occurredOn || errors.note) && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
           {errors.form ?? errors.occurredOn ?? errors.note}
         </p>
       )}
@@ -184,7 +184,7 @@ export function QuickAdd({ day, categories: allCategories, wallets, hints }: Pro
         type="submit"
         disabled={isPending}
         className={`w-full rounded-xl py-2.5 font-semibold text-white disabled:opacity-60 ${
-          type === "expense" ? "bg-red-600 hover:bg-red-700" : "bg-green-600 hover:bg-green-700"
+          type === "expense" ? "bg-rose-600 hover:bg-rose-700" : "bg-emerald-600 hover:bg-emerald-700"
         }`}
       >
         {isPending ? "Đang lưu…" : type === "expense" ? "Ghi khoản chi" : "Ghi khoản thu"}

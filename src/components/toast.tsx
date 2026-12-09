@@ -35,7 +35,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <p
             role={toast.kind === "error" ? "alert" : "status"}
             className={`max-w-md rounded-xl px-4 py-3 text-center text-sm text-white shadow-lg ${
-              toast.kind === "error" ? "bg-red-600" : "bg-zinc-900"
+              toast.kind === "error" ? "bg-rose-600" : "bg-zinc-900"
             }`}
           >
             {toast.kind === "success" ? "✓ " : "⚠ "}

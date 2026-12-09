@@ -1,6 +1,7 @@
 "use client";
 // Nút 🗑 dùng chung cho giao dịch và danh mục.
 // Hỏi lại trước khi xoá (xoá rồi không lấy lại được), xong hiện thông báo.
+import { Trash } from "lucide-react";
 import { useTransition } from "react";
 import type { ActionResult } from "@/app/(app)/actions";
 import { useToast } from "@/components/toast";
@@ -31,9 +32,9 @@ export function DeleteButton({ action, confirmText, label }: Props) {
       onClick={handleClick}
       disabled={isPending}
       aria-label={label}
-      className="flex size-9 items-center justify-center rounded-lg text-sm hover:bg-red-50 disabled:animate-pulse disabled:opacity-50"
+      className="flex size-9 items-center justify-center rounded-lg text-zinc-400 hover:bg-rose-50 hover:text-rose-600 disabled:animate-pulse disabled:opacity-50"
     >
-      🗑️
+      <Trash className="size-4" aria-hidden />
     </button>
   );
 }

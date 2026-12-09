@@ -79,8 +79,8 @@ export function FlowBarChart({ data }: { data: DayFlow[] }) {
             formatter={(value, name) => [formatVND(Number(value)), FLOW_LABELS[String(name)]]}
           />
           <Legend formatter={(name) => FLOW_LABELS[String(name)]} iconType="circle" iconSize={8} />
-          <Bar dataKey="income" fill="#16a34a" radius={[3, 3, 0, 0]} maxBarSize={12} />
-          <Bar dataKey="expense" fill="#ef4444" radius={[3, 3, 0, 0]} maxBarSize={12} />
+          <Bar dataKey="income" fill="#10b981" radius={[3, 3, 0, 0]} maxBarSize={12} />
+          <Bar dataKey="expense" fill="#f43f5e" radius={[3, 3, 0, 0]} maxBarSize={12} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -98,8 +98,8 @@ export function BalanceAreaChart({ data }: { data: { day: number; balance: numbe
           {/* Tô màu nhạt dần từ trên xuống: <defs> định nghĩa "dải màu" rồi dùng lại bằng url(#...) */}
           <defs>
             <linearGradient id="balanceFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#2563eb" stopOpacity={0.3} />
-              <stop offset="100%" stopColor="#2563eb" stopOpacity={0} />
+              <stop offset="0%" stopColor="#4f46e5" stopOpacity={0.3} />
+              <stop offset="100%" stopColor="#4f46e5" stopOpacity={0} />
             </linearGradient>
           </defs>
           <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={12} interval="preserveStartEnd" />
@@ -112,7 +112,7 @@ export function BalanceAreaChart({ data }: { data: { day: number; balance: numbe
             domain={["auto", "auto"]}
           />
           <Tooltip labelFormatter={(day) => `Cuối ngày ${day}`} formatter={(value) => [formatVND(Number(value)), "Số dư"]} />
-          <Area type="monotone" dataKey="balance" stroke="#2563eb" strokeWidth={2} fill="url(#balanceFill)" />
+          <Area type="monotone" dataKey="balance" stroke="#4f46e5" strokeWidth={2} fill="url(#balanceFill)" />
         </AreaChart>
       </ResponsiveContainer>
     </div>

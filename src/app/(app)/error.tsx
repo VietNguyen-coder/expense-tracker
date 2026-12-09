@@ -11,7 +11,7 @@ export default function AppError({ error, retry }: { error: unknown; retry: () =
   }, [error]);
 
   return (
-    <div role="alert" className="rounded-2xl border border-red-200 bg-white p-8 text-center">
+    <div role="alert" className="rounded-2xl border border-rose-200 bg-white p-8 text-center">
       <p className="text-4xl">😵</p>
       <h2 className="mt-3 font-semibold">Không tải được dữ liệu</h2>
       <p className="mt-1 text-sm text-zinc-500">Có thể do mạng chập chờn. Kiểm tra kết nối rồi thử lại nhé.</p>
@@ -19,7 +19,7 @@ export default function AppError({ error, retry }: { error: unknown; retry: () =
       <button
         type="button"
         onClick={() => retry()}
-        className="mt-4 rounded-xl bg-blue-600 px-5 py-2.5 font-semibold text-white hover:bg-blue-700"
+        className="mt-4 rounded-xl bg-brand-600 px-5 py-2.5 font-semibold text-white hover:bg-brand-700"
       >
         Thử lại
       </button>

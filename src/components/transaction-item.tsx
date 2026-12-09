@@ -6,7 +6,8 @@
 import { deleteTransaction } from "@/app/(app)/actions";
 import { DeleteButton } from "@/components/delete-button";
 import { TransactionDialog } from "@/components/transaction-dialog";
-import { formatShortDate, formatSignedVND, formatVND } from "@/lib/format";
+import { Money } from "@/components/money";
+import { formatShortDate, formatVND } from "@/lib/format";
 import type { Category, Transaction, WalletRef } from "@/lib/types";
 
 type Props = {
@@ -43,8 +44,8 @@ export function TransactionItem({ transaction, categories, wallets = [], showDat
       </div>
 
       <div className="shrink-0 text-right">
-        <p className={`font-semibold ${type === "income" ? "text-green-600" : "text-zinc-900"}`}>
-          {formatSignedVND(amount, type)}
+        <p className={`font-semibold ${type === "income" ? "text-emerald-600" : "text-zinc-900"}`}>
+          <Money amount={amount} sign={type === "income" ? "+" : "-"} />
         </p>
         {showDate && <p className="text-sm text-zinc-500">{formatShortDate(occurred_on)}</p>}
       </div>

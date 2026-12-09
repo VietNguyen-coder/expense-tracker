@@ -10,6 +10,7 @@
 //
 // Bấm Lưu: kiểm tra bằng zod ở trình duyệt → gọi Server Action saveTransaction (chạy trên server,
 // kiểm tra lại lần nữa rồi ghi database) → server dựng lại trang → danh sách tự cập nhật.
+import { Pencil, Plus, X } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { saveTransaction } from "@/app/(app)/actions";
 import { dialogClass, FieldError, inputClass, MoneyInput, parseMoneyText, toMoneyText, WalletPicker } from "@/components/form-parts";
@@ -123,19 +124,21 @@ export function TransactionDialog({ categories: allCategories, wallets, transact
           type="button"
           onClick={open}
           aria-label="Sửa giao dịch"
-          className="flex size-9 items-center justify-center rounded-lg text-sm hover:bg-zinc-100"
+          className="flex size-9 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
         >
-          ✏️
+          <Pencil className="size-4" aria-hidden />
         </button>
       ) : (
-        // Nút "+" nổi ở góc dưới phải. env(safe-area-inset-bottom): chừa chỗ cho thanh vuốt của iPhone
+        // Nút "+" nổi. Điện thoại: nằm GIỮA thanh tab dưới đáy, nhô lên một chút (giống app ngân hàng).
+        // Màn hình rộng (sm:): không có thanh tab dưới → nằm góc dưới phải.
+        // env(safe-area-inset-bottom): chừa chỗ cho thanh vuốt của iPhone
         <button
           type="button"
           onClick={open}
           aria-label="Thêm giao dịch"
-          className="fixed right-5 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-20 print:hidden flex size-14 items-center justify-center rounded-full bg-blue-600 text-3xl text-white shadow-lg hover:bg-blue-700 active:scale-95"
+          className="fixed bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] left-1/2 z-30 flex size-14 -translate-x-1/2 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg shadow-brand-600/30 ring-4 ring-zinc-50 transition hover:bg-brand-700 active:scale-95 sm:right-6 sm:bottom-6 sm:left-auto sm:translate-x-0 sm:ring-0 print:hidden"
         >
-          +
+          <Plus className="size-7" strokeWidth={2.5} aria-hidden />
         </button>
       )}
 
@@ -149,8 +152,8 @@ export function TransactionDialog({ categories: allCategories, wallets, transact
         <form onSubmit={handleSubmit} noValidate className="space-y-4 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">{isEdit ? "Sửa giao dịch" : "Thêm giao dịch"}</h2>
-            <button type="button" onClick={close} aria-label="Đóng" className="rounded-lg p-2 hover:bg-zinc-100">
-              ✕
+            <button type="button" onClick={close} aria-label="Đóng" className="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100">
+              <X className="size-5" aria-hidden />
             </button>
           </div>
 
@@ -163,7 +166,7 @@ export function TransactionDialog({ categories: allCategories, wallets, transact
                 onClick={() => changeType(t)}
                 aria-pressed={type === t}
                 className={`rounded-lg py-2 text-sm font-medium ${
-                  type === t ? `bg-white shadow ${t === "expense" ? "text-red-600" : "text-green-600"}` : "text-zinc-500"
+                  type === t ? `bg-white shadow ${t === "expense" ? "text-rose-600" : "text-emerald-600"}` : "text-zinc-500"
                 }`}
               >
                 {t === "expense" ? "Chi" : "Thu"}
@@ -189,7 +192,7 @@ export function TransactionDialog({ categories: allCategories, wallets, transact
                     onClick={() => setCategoryId(c.id)}
                     aria-pressed={selected}
                     className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-xs ${
-                      selected ? "border-blue-500 bg-blue-50 font-medium" : "border-zinc-200 hover:bg-zinc-50"
+                      selected ? "border-brand-500 bg-brand-50 font-medium" : "border-zinc-200 hover:bg-zinc-50"
                     }`}
                   >
                     <span className="text-xl">{c.icon}</span>
@@ -238,7 +241,7 @@ export function TransactionDialog({ categories: allCategories, wallets, transact
           </label>
 
           {errors.form && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
               {errors.form}
             </p>
           )}
@@ -246,7 +249,7 @@ export function TransactionDialog({ categories: allCategories, wallets, transact
           <button
             type="submit"
             disabled={isPending}
-            className="w-full rounded-xl bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+            className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
           >
             {isPending ? "Đang lưu…" : "Lưu"}
           </button>

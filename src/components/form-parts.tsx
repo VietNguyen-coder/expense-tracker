@@ -38,8 +38,8 @@ export function MoneyInput({ value, onChange, error, allowNegative = false, auto
   return (
     <>
       <div
-        className={`mt-1 flex items-center rounded-xl border px-3 focus-within:border-blue-500 ${
-          error ? "border-red-400" : "border-zinc-300"
+        className={`mt-1 flex items-center rounded-xl border px-3 focus-within:border-brand-500 ${
+          error ? "border-rose-400" : "border-zinc-300"
         }`}
       >
         <input
@@ -63,7 +63,7 @@ export function MoneyInput({ value, onChange, error, allowNegative = false, auto
 // Dòng chữ đỏ báo lỗi dưới mỗi ô
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null;
-  return <span className="mt-1 block text-sm text-red-600">{message}</span>;
+  return <span className="mt-1 block text-sm text-rose-600">{message}</span>;
 }
 
 // Hàng nút chọn ví: 💵 Tiền mặt  🏦 Vietcombank  📱 MoMo
@@ -87,7 +87,7 @@ export function WalletPicker({
             onClick={() => onChange(w.id)}
             aria-pressed={selected}
             className={`flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${
-              selected ? "border-blue-500 bg-blue-50 font-medium" : "border-zinc-200 hover:bg-zinc-50"
+              selected ? "border-brand-500 bg-brand-50 font-medium" : "border-zinc-200 hover:bg-zinc-50"
             }`}
           >
             <span>{w.icon}</span>
@@ -101,7 +101,7 @@ export function WalletPicker({
 
 // Lớp CSS dùng chung cho ô nhập chữ / ngày. text-base (16px): nhỏ hơn thì iPhone tự phóng to trang khi bấm vào ô.
 export const inputClass =
-  "mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-base outline-none focus:border-blue-500";
+  "mt-1 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-base outline-none focus:border-brand-500";
 
 // Lớp CSS cho <dialog>: điện thoại thì dính đáy màn hình như "bottom sheet", dễ bấm bằng ngón cái
 export const dialogClass =

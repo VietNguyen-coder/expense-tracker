@@ -3,6 +3,7 @@
 //
 // Ô "Số dư hiện tại": gõ đúng số đang thấy trong app ngân hàng / ví điện tử.
 // Khi sửa ví, gõ lại số đúng → app tự điều chỉnh (xem saveWallet trong actions.ts).
+import { Pencil, X } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { saveWallet } from "@/app/(app)/actions";
 import { dialogClass, FieldError, inputClass, MoneyInput, parseMoneyText, toMoneyText } from "@/components/form-parts";
@@ -74,15 +75,15 @@ export function WalletDialog({ wallet }: { wallet?: Wallet }) {
           type="button"
           onClick={open}
           aria-label={`Sửa ví ${wallet?.name}`}
-          className="flex size-9 items-center justify-center rounded-lg text-sm hover:bg-zinc-100"
+          className="flex size-9 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
         >
-          ✏️
+          <Pencil className="size-4" aria-hidden />
         </button>
       ) : (
         <button
           type="button"
           onClick={open}
-          className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+          className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
         >
           + Thêm ví
         </button>
@@ -97,8 +98,8 @@ export function WalletDialog({ wallet }: { wallet?: Wallet }) {
         <form onSubmit={handleSubmit} noValidate className="space-y-4 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">{isEdit ? "Sửa ví" : "Thêm ví"}</h2>
-            <button type="button" onClick={close} aria-label="Đóng" className="rounded-lg p-2 hover:bg-zinc-100">
-              ✕
+            <button type="button" onClick={close} aria-label="Đóng" className="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100">
+              <X className="size-5" aria-hidden />
             </button>
           </div>
 
@@ -112,7 +113,7 @@ export function WalletDialog({ wallet }: { wallet?: Wallet }) {
                   onClick={() => choosePreset(p)}
                   aria-pressed={icon === p.icon}
                   className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${
-                    icon === p.icon ? "border-blue-500 bg-blue-50 font-medium" : "border-zinc-200 hover:bg-zinc-50"
+                    icon === p.icon ? "border-brand-500 bg-brand-50 font-medium" : "border-zinc-200 hover:bg-zinc-50"
                   }`}
                 >
                   {p.icon} {p.name}
@@ -167,7 +168,7 @@ export function WalletDialog({ wallet }: { wallet?: Wallet }) {
           </fieldset>
 
           {errors.form && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
               {errors.form}
             </p>
           )}
@@ -175,7 +176,7 @@ export function WalletDialog({ wallet }: { wallet?: Wallet }) {
           <button
             type="submit"
             disabled={isPending}
-            className="w-full rounded-xl bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+            className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
           >
             {isPending ? "Đang lưu…" : "Lưu"}
           </button>

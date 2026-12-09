@@ -70,12 +70,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
       )}
 
       {state.error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
           {state.error}
         </p>
       )}
       {state.success && (
-        <p role="status" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
+        <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
           {state.success}
         </p>
       )}
@@ -83,14 +83,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-xl bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+        className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
       >
         {pending ? text.pending : text.submit}
       </button>
 
       <p className="text-center text-sm text-zinc-500">
         {text.switchText}{" "}
-        <Link href={text.switchHref} className="font-medium text-blue-600 hover:underline">
+        <Link href={text.switchHref} className="font-medium text-brand-600 hover:underline">
           {text.switchLink}
         </Link>
       </p>
@@ -106,7 +106,7 @@ function Field({ label, ...rest }: { label: string } & React.InputHTMLAttributes
       <input
         required
         {...rest}
-        className="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2.5 outline-none focus:border-blue-500"
+        className="mt-1 w-full rounded-xl border border-zinc-300 px-3 py-2.5 outline-none focus:border-brand-500"
       />
     </label>
   );

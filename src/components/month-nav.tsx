@@ -2,6 +2,7 @@
 //
 // Mỗi mũi tên là một <Link> đổi ?month=... trên đường dẫn, KHÔNG cần "use client" hay useState:
 // bấm vào → Next.js tải trang với tháng mới → server đọc giao dịch của tháng đó.
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { isCurrentMonth, type MonthRange } from "@/lib/month";
 
@@ -27,17 +28,17 @@ export function MonthNav({ range, path, keep }: Props) {
   return (
     <div className="flex items-center justify-center gap-1">
       <Link href={hrefFor(path, range.prev, keep)} className={arrow} aria-label="Tháng trước">
-        ◀
+        <ChevronLeft className="size-5" aria-hidden />
       </Link>
       <h1 className="min-w-36 text-center text-lg font-semibold">{range.label}</h1>
       <Link href={hrefFor(path, range.next, keep)} className={arrow} aria-label="Tháng sau">
-        ▶
+        <ChevronRight className="size-5" aria-hidden />
       </Link>
       {/* Đang xem tháng khác → hiện nút quay về tháng hiện tại (bỏ ?month= trên URL) */}
       {!isCurrentMonth(range) && (
         <Link
           href={hrefFor(path, undefined, keep)}
-          className="ml-1 rounded-full px-3 py-1 text-sm text-blue-600 ring-1 ring-blue-200 hover:bg-blue-50"
+          className="ml-1 rounded-full px-3 py-1 text-sm text-brand-600 ring-1 ring-brand-200 hover:bg-brand-50"
         >
           Tháng này
         </Link>

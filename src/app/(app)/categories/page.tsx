@@ -1,6 +1,7 @@
 // Trang DANH MỤC ("/categories") — xem wireframe số 5 trong docs/THIET-KE.md.
 // - Danh mục mặc định (user_id = NULL): chỉ xem, không sửa/xoá được (RLS trong database chặn).
 // - Danh mục của tôi: thêm / sửa / xoá.
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { deleteCategory } from "@/app/(app)/actions";
@@ -14,8 +15,8 @@ export default function CategoriesPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Link href="/" aria-label="Về trang tổng quan" className="rounded-full p-2 hover:bg-zinc-100">
-            ←
+          <Link href="/" aria-label="Về trang tổng quan" className="flex size-9 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100">
+            <ArrowLeft className="size-5" aria-hidden />
           </Link>
           <h1 className="text-lg font-semibold">Danh mục</h1>
         </div>
@@ -36,7 +37,7 @@ async function CategoryList() {
 
   return (
     <>
-      <section className="rounded-2xl border border-zinc-200 bg-white p-4">
+      <section className="card p-4">
         <h2 className="font-semibold">Của tôi</h2>
         {mine.length === 0 ? (
           <p className="py-4 text-sm text-zinc-500">
@@ -63,7 +64,7 @@ async function CategoryList() {
         )}
       </section>
 
-      <section className="rounded-2xl border border-zinc-200 bg-white p-4">
+      <section className="card p-4">
         <h2 className="font-semibold">Mặc định</h2>
         <p className="text-sm text-zinc-500">Có sẵn cho mọi người, không sửa được.</p>
         {(["expense", "income"] as const).map((type) => (
@@ -101,7 +102,7 @@ function TypeTag({ type }: { type: Category["type"] }) {
   return (
     <span
       className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
-        type === "expense" ? "bg-red-50 text-red-600" : "bg-green-50 text-green-700"
+        type === "expense" ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-700"
       }`}
     >
       {type === "expense" ? "Chi" : "Thu"}

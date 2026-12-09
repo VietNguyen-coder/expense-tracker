@@ -2,12 +2,14 @@
 //
 // Tháng và bộ lọc lưu trên ĐƯỜNG DẪN: /transactions?month=2026-12&type=expense
 // Lợi ích: không cần "use client" + useState, tải lại trang hay gửi link cho người khác vẫn giữ nguyên.
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { hrefFor, MonthNav } from "@/components/month-nav";
 import { TransactionItem } from "@/components/transaction-item";
 import { getCategories, getTransactions, getWallets } from "@/lib/data";
-import { formatDayHeading, formatVND } from "@/lib/format";
+import { Money } from "@/components/money";
+import { formatDayHeading } from "@/lib/format";
 import { parseMonth } from "@/lib/month";
 import { groupByDay, summarize } from "@/lib/stats";
 import type { TransactionType } from "@/lib/types";
@@ -24,8 +26,8 @@ export default function TransactionsPage({ searchParams }: PageProps<"/transacti
     <div className="space-y-4">
       {/* Phần tiêu đề giống nhau với mọi người → Next.js dựng sẵn từ lúc build, hiện ngay lập tức. */}
       <div className="flex items-center gap-2">
-        <Link href="/" aria-label="Về trang tổng quan" className="rounded-full p-2 hover:bg-zinc-100">
-          ←
+        <Link href="/" aria-label="Về trang tổng quan" className="flex size-9 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100">
+          <ArrowLeft className="size-5" aria-hidden />
         </Link>
         <h1 className="text-lg font-semibold">Giao dịch</h1>
       </div>
@@ -96,7 +98,7 @@ async function FilteredList({ searchParams }: Pick<PageProps<"/transactions">, "
                 href={hrefFor("/transactions", monthKey, { ...keep, type: f.value })}
                 aria-current={active ? "page" : undefined}
                 className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-                  active ? "bg-blue-600 text-white" : "bg-white text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-100"
+                  active ? "bg-brand-600 text-white" : "bg-white text-zinc-600 ring-1 ring-zinc-200 hover:bg-zinc-100"
                 }`}
               >
                 {f.label}
@@ -106,9 +108,9 @@ async function FilteredList({ searchParams }: Pick<PageProps<"/transactions">, "
         </nav>
         {/* Tổng của những giao dịch đang hiện */}
         <p className="text-sm text-zinc-500">
-          {filter !== "expense" && <span className="text-green-600">+{formatVND(income)}</span>}
+          {filter !== "expense" && <Money amount={income} sign="+" className="text-emerald-600" />}
           {!filter && " · "}
-          {filter !== "income" && <span className="text-red-600">-{formatVND(expense)}</span>}
+          {filter !== "income" && <Money amount={expense} sign="-" className="text-rose-600" />}
         </p>
       </div>
 
@@ -119,18 +121,17 @@ async function FilteredList({ searchParams }: Pick<PageProps<"/transactions">, "
           <p className="mt-3 font-semibold">Không có giao dịch nào</p>
           <p className="mt-1 text-sm text-zinc-500">
             {range.label} chưa có khoản {filter === "income" ? "thu" : filter === "expense" ? "chi" : "thu chi"} nào. Bấm{" "}
-            <span className="font-semibold text-blue-600">+</span> để thêm.
+            <span className="font-semibold text-brand-600">+</span> để thêm.
           </p>
         </div>
       ) : (
         groups.map((group) => (
-          <section key={group.date} className="rounded-2xl border border-zinc-200 bg-white px-3 pt-3 sm:px-4">
+          <section key={group.date} className="card px-3 pt-3 sm:px-4">
             {/* Tiêu đề ngày + tổng của ngày đó (thu trừ chi) */}
             <div className="flex items-center justify-between border-b border-zinc-100 pb-2 text-sm">
               <h2 className="font-semibold text-zinc-700">{formatDayHeading(group.date)}</h2>
-              <span className={`font-semibold ${group.total >= 0 ? "text-green-600" : "text-zinc-700"}`}>
-                {group.total >= 0 ? "+" : "-"}
-                {formatVND(Math.abs(group.total))}
+              <span className={`font-semibold ${group.total >= 0 ? "text-emerald-600" : "text-zinc-700"}`}>
+                <Money amount={Math.abs(group.total)} sign={group.total >= 0 ? "+" : "-"} />
               </span>
             </div>
             <ul className="divide-y divide-zinc-100">
