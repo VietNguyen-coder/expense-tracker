@@ -10,7 +10,7 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { MonthRange } from "@/lib/month";
-import type { Category, Transaction, Transfer, Wallet } from "@/lib/types";
+import type { Category, NoteHint, Transaction, TransactionType, Transfer, Wallet } from "@/lib/types";
 
 // Cột cần lấy của bảng categories (dùng lại ở nhiều câu truy vấn)
 const CATEGORY_COLUMNS = "id, name, type, icon, color, user_id";
@@ -34,8 +34,9 @@ export const getCategories = cache(async (): Promise<Category[]> => {
   return data;
 });
 
-// Giao dịch trong 1 khoảng ngày [from, to) — "to" KHÔNG tính (ngày đầu tháng sau).
-export const getTransactions = cache(async (range: MonthRange): Promise<Transaction[]> => {
+// Giao dịch trong 1 khoảng ngày [from, to) — "to" KHÔNG tính (VD ngày đầu tháng sau).
+// Nhận cả 1 tháng (MonthRange) lẫn 1 ngày ({ from: "2026-12-09", to: "2026-12-10" }).
+export const getTransactions = cache(async (range: Pick<MonthRange, "from" | "to">): Promise<Transaction[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("transactions")
@@ -89,4 +90,51 @@ export const getTransfers = cache(async (range: MonthRange): Promise<Transfer[]>
 
   if (error) throw new Error(`Không tải được lịch sử chuyển tiền: ${error.message}`);
   return data as unknown as Transfer[];
+});
+
+// Thu − chi của các giao dịch CÓ GÁN VÍ, từ ngày `from` trở về sau.
+// Dùng để tính ngược "số dư đầu tháng":  số dư đầu tháng = tổng số dư hiện tại − (thu − chi từ đầu tháng tới nay).
+// (Chuyển tiền giữa các ví không làm đổi TỔNG số dư nên không cần tính.)
+// Supabase trả tối đa 1000 dòng mỗi lần → đọc theo từng "trang" 1000 dòng cho tới hết.
+export const getWalletNetSince = cache(async (from: string): Promise<number> => {
+  const supabase = await createClient();
+  const PAGE = 1000;
+  let net = 0;
+  for (let start = 0; ; start += PAGE) {
+    const { data, error } = await supabase
+      .from("transactions")
+      .select("type, amount")
+      .not("wallet_id", "is", null)
+      .gte("occurred_on", from)
+      .order("id")
+      .range(start, start + PAGE - 1);
+    if (error) throw new Error(`Không tính được số dư: ${error.message}`);
+    for (const t of data) net += t.type === "income" ? t.amount : -t.amount;
+    if (data.length < PAGE) return net;
+  }
+});
+
+
+// Ghi chú đã dùng gần đây → form nhập nhanh GỢI Ý và TỰ CHỌN danh mục.
+// VD trước đây ghi "Phở" vào "Ăn uống" → lần sau gõ "phở" là tự chọn "Ăn uống".
+export const getNoteHints = cache(async (): Promise<NoteHint[]> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("transactions")
+    .select("note, type, category_id")
+    .not("note", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(300);
+  if (error) throw new Error(`Không tải được ghi chú: ${error.message}`);
+
+  // Mỗi ghi chú (không phân biệt hoa thường) chỉ giữ lần dùng GẦN NHẤT
+  const seen = new Set<string>();
+  const hints: NoteHint[] = [];
+  for (const row of data as { note: string; type: TransactionType; category_id: string }[]) {
+    const key = row.note.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    hints.push({ note: row.note.trim(), type: row.type, categoryId: row.category_id });
+  }
+  return hints;
 });

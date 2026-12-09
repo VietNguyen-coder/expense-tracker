@@ -133,7 +133,7 @@ export function TransactionDialog({ categories: allCategories, wallets, transact
           type="button"
           onClick={open}
           aria-label="Thêm giao dịch"
-          className="fixed right-5 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-20 flex size-14 items-center justify-center rounded-full bg-blue-600 text-3xl text-white shadow-lg hover:bg-blue-700 active:scale-95"
+          className="fixed right-5 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-20 print:hidden flex size-14 items-center justify-center rounded-full bg-blue-600 text-3xl text-white shadow-lg hover:bg-blue-700 active:scale-95"
         >
           +
         </button>

@@ -55,3 +55,24 @@ export function parseMonth(value: string | string[] | undefined): MonthRange {
 export function isCurrentMonth(range: MonthRange) {
   return todayInVietnam().startsWith(range.key);
 }
+
+// ---------------------------------------------------------------------
+// NGÀY đang xem ở thẻ "Hôm nay" của trang Tổng quan. Lưu trên URL dạng ?day=2026-12-09
+// (bấm ◀ để ghi bù cho hôm qua, tải lại trang vẫn giữ đúng ngày).
+// ---------------------------------------------------------------------
+
+// Cộng/trừ n ngày: shiftDay("2026-12-31", 1) → "2027-01-01". Tính bằng UTC để không lệch múi giờ.
+export function shiftDay(isoDate: string, n: number) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const d = new Date(Date.UTC(year, month - 1, day + n));
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+}
+
+// Đọc ?day=... từ URL. Sai định dạng / không có / ngày trong tương lai → hôm nay.
+export function parseDay(value: string | string[] | undefined) {
+  const today = todayInVietnam();
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return today;
+  // shiftDay(x, 0) chuẩn hoá ngày: "2026-02-31" → "2026-03-03" ≠ chuỗi gốc → ngày không có thật
+  if (shiftDay(value, 0) !== value || value > today) return today;
+  return value;
+}

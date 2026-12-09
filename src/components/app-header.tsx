@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export function AppHeader() {
   return (
-    <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur print:hidden">
       <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-3 px-3 sm:px-4">
         <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold">
           <span className="text-xl">💰</span>

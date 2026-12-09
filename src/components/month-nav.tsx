@@ -7,7 +7,7 @@ import { isCurrentMonth, type MonthRange } from "@/lib/month";
 
 type Props = {
   range: MonthRange;
-  path: "/" | "/transactions" | "/wallets";
+  path: "/" | "/transactions" | "/wallets" | "/report";
   // Các tham số khác cần giữ nguyên khi đổi tháng, VD: { type: "expense" }
   keep?: Record<string, string | undefined>;
 };

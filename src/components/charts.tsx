@@ -4,9 +4,22 @@
 // Vì sao "use client"? Recharts cần đo kích thước khung trên màn hình và vẽ lại khi rê chuột
 // (hiện tooltip) → phải chạy ở trình duyệt.
 // Dữ liệu đã được tính sẵn ở server (src/lib/stats.ts), component này chỉ việc VẼ.
-import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { formatCompactVND, formatVND } from "@/lib/format";
-import type { CategorySlice, DayBar } from "@/lib/stats";
+import type { CategorySlice, DayFlow } from "@/lib/stats";
 
 // ---------------------------------------------------------------------
 // Ngày 15: Biểu đồ TRÒN — chi theo danh mục
@@ -49,14 +62,46 @@ export function CategoryPieChart({ data }: { data: CategorySlice[] }) {
 }
 
 // ---------------------------------------------------------------------
-// Ngày 16: Biểu đồ CỘT — chi theo ngày
+// Biểu đồ cột ĐÔI — thu (xanh) và chi (đỏ) từng ngày trong tháng
 // ---------------------------------------------------------------------
-export function DailyBarChart({ data }: { data: DayBar[] }) {
+const FLOW_LABELS: Record<string, string> = { income: "Thu", expense: "Chi" };
+
+export function FlowBarChart({ data }: { data: DayFlow[] }) {
   return (
-    <div className="h-52 w-full">
+    <div className="h-56 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
-          {/* interval="preserveStartEnd": màn hình hẹp không đủ chỗ ghi 31 ngày → tự bỏ bớt nhãn */}
+        <BarChart data={data} margin={{ top: 8, right: 0, bottom: 0, left: 0 }} barGap={1}>
+          <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={12} interval="preserveStartEnd" />
+          <YAxis tickFormatter={formatCompactVND} tickLine={false} axisLine={false} fontSize={12} width={44} />
+          <Tooltip
+            cursor={{ fill: "#f4f4f5" }}
+            labelFormatter={(day) => `Ngày ${day}`}
+            formatter={(value, name) => [formatVND(Number(value)), FLOW_LABELS[String(name)]]}
+          />
+          <Legend formatter={(name) => FLOW_LABELS[String(name)]} iconType="circle" iconSize={8} />
+          <Bar dataKey="income" fill="#16a34a" radius={[3, 3, 0, 0]} maxBarSize={12} />
+          <Bar dataKey="expense" fill="#ef4444" radius={[3, 3, 0, 0]} maxBarSize={12} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------
+// Biểu đồ VÙNG — số dư cuối mỗi ngày (tiền đang có tăng hay giảm dần trong tháng)
+// ---------------------------------------------------------------------
+export function BalanceAreaChart({ data }: { data: { day: number; balance: number }[] }) {
+  return (
+    <div className="h-48 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
+          {/* Tô màu nhạt dần từ trên xuống: <defs> định nghĩa "dải màu" rồi dùng lại bằng url(#...) */}
+          <defs>
+            <linearGradient id="balanceFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#2563eb" stopOpacity={0.3} />
+              <stop offset="100%" stopColor="#2563eb" stopOpacity={0} />
+            </linearGradient>
+          </defs>
           <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={12} interval="preserveStartEnd" />
           <YAxis
             tickFormatter={formatCompactVND}
@@ -64,14 +109,11 @@ export function DailyBarChart({ data }: { data: DayBar[] }) {
             axisLine={false}
             fontSize={12}
             width={44}
+            domain={["auto", "auto"]}
           />
-          <Tooltip
-            cursor={{ fill: "#f4f4f5" }}
-            labelFormatter={(day) => `Ngày ${day}`}
-            formatter={(value) => [formatVND(Number(value)), "Chi"]}
-          />
-          <Bar dataKey="value" fill="#ef4444" radius={[4, 4, 0, 0]} maxBarSize={24} />
-        </BarChart>
+          <Tooltip labelFormatter={(day) => `Cuối ngày ${day}`} formatter={(value) => [formatVND(Number(value)), "Số dư"]} />
+          <Area type="monotone" dataKey="balance" stroke="#2563eb" strokeWidth={2} fill="url(#balanceFill)" />
+        </AreaChart>
       </ResponsiveContainer>
     </div>
   );

@@ -43,3 +43,6 @@ export type Transfer = {
   from_wallet: WalletRef;
   to_wallet: WalletRef;
 };
+
+// Ghi chú đã dùng trước đây + danh mục của nó → form nhập nhanh tự chọn danh mục (src/lib/data.ts)
+export type NoteHint = { note: string; type: TransactionType; categoryId: string };

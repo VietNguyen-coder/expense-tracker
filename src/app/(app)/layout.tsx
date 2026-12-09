@@ -15,7 +15,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     // ToastProvider là Client Component, nhưng vẫn bọc được các trang Server Component bên trong (children)
     <ToastProvider>
       <AppHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-3 pt-4 pb-28 sm:px-4">{children}</main>
+      <main className="mx-auto w-full max-w-2xl flex-1 px-3 pt-4 pb-28 sm:px-4 print:max-w-none print:p-0">{children}</main>
       {/* Đặt ở layout → trang nào trong nhóm (app) cũng có nút "+" thêm giao dịch.
           Nút cần danh sách danh mục (đọc từ database) → bọc Suspense, chưa tải xong thì chưa hiện nút. */}
       <Suspense fallback={null}>
