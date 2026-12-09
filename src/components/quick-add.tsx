@@ -138,10 +138,13 @@ export function QuickAdd({ day, categories: allCategories, wallets, hints }: Pro
         ))}
       </datalist>
 
-      {/* Danh mục: 1 hàng vuốt ngang cho gọn (danh mục hay dùng nằm đầu) */}
-      <fieldset>
+      {/* Danh mục (hay dùng nằm đầu).
+          min-w-0: <fieldset> mặc định tự giãn rộng bằng nội dung bên trong (min-width: min-content)
+          → hàng danh mục bị đẩy tràn ra ngoài khung thay vì vuốt ngang được. min-w-0 tắt hành vi đó. */}
+      <fieldset className="min-w-0">
         <legend className="sr-only">Danh mục</legend>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        {/* Điện thoại: 1 hàng vuốt ngang. Màn hình rộng (sm:): đủ chỗ thì xuống dòng, thấy hết danh mục */}
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
           {categories.map((c) => {
             const selected = c.id === categoryId;
             return (
@@ -164,7 +167,7 @@ export function QuickAdd({ day, categories: allCategories, wallets, hints }: Pro
       </fieldset>
 
       {wallets.length > 1 && (
-        <fieldset>
+        <fieldset className="min-w-0">
           <legend className="sr-only">Ví</legend>
           <WalletPicker wallets={wallets} value={walletId} onChange={setWalletId} />
           <FieldError message={errors.walletId} />
