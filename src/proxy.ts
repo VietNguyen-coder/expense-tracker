@@ -11,5 +11,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Chạy cho mọi đường dẫn, TRỪ file tĩnh (JS/CSS của Next.js, ảnh, favicon).
   // Nếu không loại trừ, người chưa đăng nhập sẽ bị chặn tải cả CSS của trang /login.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  // manifest.webmanifest cũng phải mở công khai: trình duyệt tải nó KHÔNG kèm cookie đăng nhập,
+  // nếu bị chuyển sang /login thì điện thoại không nhận ra app để cài.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };
